@@ -1,4 +1,4 @@
-"""Проверки промежуточного представления этапа 1."""
+"""Проверки CSV-ассемблера и его интерфейса командной строки."""
 
 import pytest
 
@@ -42,9 +42,15 @@ def test_invalid_source(source):
 
 def test_cli_test_mode(tmp_path, capsys):
     source = tmp_path / "program.csv"
+    output_path = tmp_path / "build" / "program.bin"
     source.write_text(SPECIFICATION, encoding="utf-8")
-    result = main([str(source), str(tmp_path / "program.bin"), "--test"])
+    result = main([str(source), str(output_path), "--test"])
     output = capsys.readouterr().out
     assert result == 0
     assert "A=33, B=0, C=486" in output
-    assert "A=61, B=6, C=7" in output
+    assert "0x21, 0xCC, 0x03" in output
+    assert "0xBD, 0x0F" in output
+    assert "Размер двоичного файла: 12 байт" in output
+    assert output_path.read_bytes() == bytes.fromhex(
+        "21 CC 03 82 08 CD 3F 00 00 30 BD 0F"
+    )
