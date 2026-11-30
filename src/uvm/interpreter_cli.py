@@ -9,6 +9,9 @@ from .assembler import parse_number
 from .interpreter import Machine
 
 
+DATA_FIELD_COUNT = 2
+
+
 def build_parser():
     """Создаёт разборщик аргументов интерпретатора."""
     parser = argparse.ArgumentParser(
@@ -22,6 +25,12 @@ def build_parser():
     parser.add_argument(
         "--data",
         help="CSV с исходными данными в формате адрес,значение",
+    )
+    parser.add_argument(
+        "--initial-dump",
+        nargs=3,
+        metavar=("PATH", "START", "END"),
+        help="сохранить дамп памяти до выполнения программы",
     )
     return parser
 
@@ -37,7 +46,7 @@ def load_data(path):
                 continue
             if row[0].lstrip().startswith("#"):
                 continue
-            if len(row) != 2:
+            if len(row) != DATA_FIELD_COUNT:
                 raise ValueError(
                     f"строка {line_number}: ожидаются адрес,значение"
                 )
@@ -60,12 +69,22 @@ def write_dump(path, rows):
         writer.writerows(rows)
 
 
+def write_initial_dump(machine, option):
+    """Сохраняет исходное состояние заданного диапазона памяти."""
+    if option is None:
+        return
+    path, start, end = option
+    rows = machine.dump(parse_number(start), parse_number(end))
+    write_dump(path, rows)
+
+
 def main(argv=None):
     """Выполняет двоичную программу и сохраняет дамп памяти данных."""
     args = build_parser().parse_args(argv)
     try:
         program = Path(args.program).read_bytes()
         machine = Machine(program, load_data(args.data))
+        write_initial_dump(machine, args.initial_dump)
         machine.run()
         rows = machine.dump(args.start, args.end)
         write_dump(args.dump, rows)

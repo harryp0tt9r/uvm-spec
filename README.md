@@ -72,16 +72,27 @@ pip install -r requirements.txt
 исходных данных задаёт реальное содержимое памяти до запуска в формате
 `адрес,значение`; комментарии и пустые строки разрешены.
 
-Полный пример копирования массива:
+Демонстрация этапа 3 одной командой (собирает программу, выполняет её и
+выводит дампы памяти до и после копирования):
+
+```sh
+./run_stage3.sh
+```
+
+Те же действия по отдельности:
 
 ```sh
 ./run.sh examples/copy_array.csv build/copy_array.bin
 ./run_interpreter.sh build/copy_array.bin build/copy_dump.csv 200 203 \
-  --data examples/copy_data.csv
+  --data examples/copy_data.csv \
+  --initial-dump build/initial_dump.csv 100 103
+cat build/initial_dump.csv
+cat build/copy_dump.csv
 ```
 
 Программа копирует исходные значения `11, 22, 33, 44` из адресов `100..103`
-в `200..203`. Результат `build/copy_dump.csv`:
+в `200..203`. Дамп `build/initial_dump.csv` сохраняется после загрузки
+исходных данных, но до выполнения программы. Результат `build/copy_dump.csv`:
 
 ```csv
 address,value
