@@ -39,8 +39,8 @@ write,201,1
     machine = Machine(assemble(parse(source)), initial_data)
     machine.run()
     assert machine.dump(200, 201) == [(200, 11), (201, 22)]
-    assert machine.data[100] == 11
-    assert machine.data[101] == 22
+    assert machine.data[100] == initial_data[100]
+    assert machine.data[101] == initial_data[101]
 
 
 def test_xor_decodes_but_is_not_executed_on_stage_three():
@@ -53,6 +53,7 @@ def test_interpreter_cli_writes_verifiable_dump(tmp_path):
     program = tmp_path / "copy.bin"
     source = tmp_path / "copy.csv"
     data = tmp_path / "data.csv"
+    initial_dump = tmp_path / "initial.csv"
     dump = tmp_path / "dump.csv"
     source.write_text(
         "load,0,100\nread,0,1\nwrite,200,1\n", encoding="utf-8"
@@ -60,9 +61,15 @@ def test_interpreter_cli_writes_verifiable_dump(tmp_path):
     program.write_bytes(assemble(parse(source.read_text(encoding="utf-8"))))
     data.write_text("100,12345\n", encoding="utf-8")
     result = main([
-        str(program), str(dump), "199", "201", "--data", str(data)
+        str(program), str(dump), "199", "201", "--data", str(data),
+        "--initial-dump", str(initial_dump), "100", "100",
     ])
     assert result == 0
+    with initial_dump.open(encoding="utf-8", newline="") as dump_file:
+        assert list(csv.reader(dump_file)) == [
+            ["address", "value"],
+            ["100", "12345"],
+        ]
     with dump.open(encoding="utf-8", newline="") as dump_file:
         assert list(csv.reader(dump_file)) == [
             ["address", "value"],

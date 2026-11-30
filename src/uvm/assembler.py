@@ -13,6 +13,7 @@ MNEMONICS = {
     "write": Opcode.WRITE,
     "xor": Opcode.XOR,
 }
+INSTRUCTION_FIELD_COUNT = 3
 
 
 class AssemblyError(ValueError):
@@ -35,7 +36,7 @@ def parse(source):
 def parse_row(row, line_number):
     """Разбирает одну CSV-запись."""
     try:
-        if len(row) != 3:
+        if len(row) != INSTRUCTION_FIELD_COUNT:
             raise ValueError("ожидаются три поля: операция,B,C")
         mnemonic = row[0].strip().lower()
         if mnemonic not in MNEMONICS:
