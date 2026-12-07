@@ -1,6 +1,7 @@
 """Проверки декодирования и интерпретации программ УВМ."""
 
 import csv
+from pathlib import Path
 
 import pytest
 
@@ -53,6 +54,21 @@ write,201,6
     machine = Machine(assemble(parse(source)))
     machine.run()
     assert machine.dump(200, 201) == [(200, 6), (201, 10)]
+
+
+@pytest.mark.parametrize("example,vector", [
+    ("xor_vector_1.csv", [0, 1, 2, 3, 4, 5, 6, 7, 8]),
+    ("xor_vector_2.csv", [75, 0, 1, 74, 76, 127, 128, 255, 256]),
+    ("xor_vector_3.csv", [2047, 1024, 512, 256, 128, 64, 32, 16, 8]),
+])
+def test_vector_program_stores_xor_in_separate_range(example, vector):
+    path = Path(__file__).resolve().parents[1] / "examples" / example
+    machine = Machine(assemble(parse(path.read_text(encoding="utf-8"))))
+    machine.run()
+    assert machine.dump(100, 108) == list(enumerate(vector, start=100))
+    assert machine.dump(109, 117) == [
+        (address, value ^ 75) for address, value in enumerate(vector, start=109)
+    ]
 
 
 def test_interpreter_cli_writes_verifiable_dump(tmp_path):
