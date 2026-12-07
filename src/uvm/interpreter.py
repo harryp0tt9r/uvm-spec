@@ -32,6 +32,8 @@ class Machine:
             self.registers[instruction.c] = self.data.get(address, 0)
         elif instruction.opcode == Opcode.WRITE:
             self.data[instruction.b] = self.registers[instruction.c]
+        elif instruction.opcode == Opcode.XOR:
+            self.registers[instruction.c] ^= self.registers[instruction.b]
         else:
             raise ExecutionError(
                 f"операция {instruction.opcode.name.lower()} пока не поддержана"

@@ -1,4 +1,4 @@
-"""Интерфейс командной строки интерпретатора, этап 3."""
+"""Интерфейс командной строки интерпретатора УВМ."""
 
 import argparse
 import csv
@@ -16,7 +16,7 @@ def build_parser():
     """Создаёт разборщик аргументов интерпретатора."""
     parser = argparse.ArgumentParser(
         prog="uvm-interpreter",
-        description="Интерпретатор УВМ, вариант 5, этап 3",
+        description="Интерпретатор УВМ, вариант 5",
     )
     parser.add_argument("program", help="путь к двоичной программе")
     parser.add_argument("dump", help="путь к CSV-дампу памяти")

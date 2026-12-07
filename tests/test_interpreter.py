@@ -1,12 +1,12 @@
-"""Проверки декодирования и интерпретации программ этапа 3."""
+"""Проверки декодирования и интерпретации программ УВМ."""
 
 import csv
 
 import pytest
 
 from uvm.assembler import parse
-from uvm.codec import DecodeError, assemble, decode, encode
-from uvm.interpreter import ExecutionError, Machine
+from uvm.codec import DecodeError, assemble, decode
+from uvm.interpreter import Machine
 from uvm.interpreter_cli import main
 
 
@@ -43,10 +43,16 @@ write,201,1
     assert machine.data[101] == initial_data[101]
 
 
-def test_xor_decodes_but_is_not_executed_on_stage_three():
-    machine = Machine(encode(parse("xor,6,7")[0]))
-    with pytest.raises(ExecutionError, match="пока не поддержана"):
-        machine.run()
+def test_xor_writes_to_c_and_preserves_b():
+    source = """load,6,0b1010
+load,7,0b1100
+xor,6,7
+write,200,7
+write,201,6
+"""
+    machine = Machine(assemble(parse(source)))
+    machine.run()
+    assert machine.dump(200, 201) == [(200, 6), (201, 10)]
 
 
 def test_interpreter_cli_writes_verifiable_dump(tmp_path):
